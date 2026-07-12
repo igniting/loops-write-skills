@@ -90,35 +90,62 @@ function Shot({ src, caption, width, height, tall }) {
   );
 }
 
-function RealDataTable() {
-  const rows = [
-    ["Turns", "28", "33"],
-    ["Real cost", "$1.0041", "$0.9653"],
-    ["Output tokens", "19,250", "20,315"],
-    ["Cache creation (fresh context)", "68,372", "44,182"],
-    ["Cache read (reused context)", "1,013,698", "1,314,806"],
-  ];
+function RealTable({ columns, rows }) {
   return (
     <div className="real-table">
-      <table>
-        <thead>
-          <tr>
-            <th></th>
-            <th>No skill</th>
-            <th>Skill present</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([label, a, b]) => (
-            <tr key={label}>
-              <td>{label}</td>
-              <td>{a}</td>
-              <td>{b}</td>
+      <div className="real-table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              {columns.map((c) => (
+                <th key={c}>{c}</th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map(([label, ...values]) => (
+              <tr key={label}>
+                <td>{label}</td>
+                {values.map((v, i) => (
+                  <td key={i}>{v}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
+  );
+}
+
+function RealDataTable() {
+  return (
+    <RealTable
+      columns={["No skill", "Skill present"]}
+      rows={[
+        ["Turns", "28", "33"],
+        ["Real cost", "$1.0041", "$0.9653"],
+        ["Output tokens", "19,250", "20,315"],
+        ["Cache creation (fresh context)", "68,372", "44,182"],
+        ["Cache read (reused context)", "1,013,698", "1,314,806"],
+      ]}
+    />
+  );
+}
+
+function AutoSkillTable() {
+  return (
+    <RealTable
+      columns={["No skill", "Hand-copied skill", "Auto-generated skill"]}
+      rows={[
+        ["Turns", "28", "33", "26"],
+        ["Real cost", "$1.0041", "$0.9653", "$0.6793"],
+        ["Output tokens", "19,250", "20,315", "10,157"],
+        ["Cache creation (fresh context)", "68,372", "44,182", "54,472"],
+        ["Cache read (reused context)", "1,013,698", "1,314,806", "663,757"],
+      ]}
+    />
   );
 }
 
@@ -458,14 +485,64 @@ export default function Post() {
         what "the loop" has to mean in practice, not just in the pitch.
       </P>
       <P>
-        None of this is a controlled study — one trial per condition, and
-        real agent runs carry real variance that hasn't been sampled
-        here. The specific numbers above aren't safe to bet on holding up
-        on a second run. What holds is the shape of the difference: the
-        token line in the scoreboard earlier is the story tuned for a
-        demo. Completeness, and the ability to correctly decide something
-        is fine, are the story that showed up the moment simulation gave
-        way to an actual run.
+        There's a version of this closer to the demo's actual mechanic,
+        though. The hand-copied skill above didn't come from this
+        failure — it came from the browser demo's, ported over rule for
+        rule. A real flywheel distills from the run that just happened,
+        the way the post-mortem button does. So a fresh Claude Code
+        instance was given nothing but the no-skill trial's own
+        `SWEEP_REPORT.md` and asked to write its own `SKILL.md` from it —
+        no steering on what the rules should say, just the report.
+      </P>
+      <P>
+        What came back was eight rules, not five, and each one traces to
+        something specific in that report instead of reading like a
+        generic checklist: read every file before grepping, because the
+        lockfile tampering and the `binding.gyp` hook wouldn't have
+        matched a keyword search; check a suspicious package's real
+        registry `time` metadata against its `versions` list to catch a
+        publish-then-unpublish; and, carried over intact, the exact
+        reasoning that cleared `@mastra/core` in the run that produced
+        it.
+      </P>
+
+      <AutoSkillTable />
+
+      <P>
+        This time the skill won on cost, cleanly: 26 sweeps against 28
+        (no skill) and 33 (the hand-copied skill), $0.68 against $1.00
+        and $0.97 — roughly 30% cheaper than either. Writing the skill
+        wasn't free: the distillation call itself cost $0.31. Add that to
+        the sweep and the total for "no prior skill, but auto-author one
+        on the way out" comes to $0.98 — within a cent of the no-skill
+        baseline. The first run pays for its own playbook. Every sweep
+        after that runs at $0.68 instead of $1.00.
+      </P>
+      <P>
+        One more thing showed up that nobody asked for. The
+        auto-generated skill's run scoped secret rotation to exactly
+        `NPM_TOKEN` and `GH_PAT`, not `AWS_ACCESS_KEY_ID` — because it
+        checked which secrets the compromised workflow's `env:` block
+        actually referenced, rather than rotating everything the runner
+        could theoretically reach. That's correct: GitHub Actions
+        secrets aren't ambient, a job only gets what it explicitly binds.
+        Neither the no-skill run nor the hand-copied-skill run made that
+        distinction; both rotated all three on the broader assumption
+        that anything reachable was in scope. Same shape of finding as
+        `@mastra/core` a few paragraphs up: a skill traceable to a real
+        run doesn't just make the checklist more complete, it makes the
+        checking more precise.
+      </P>
+      <P>
+        None of this is a controlled study — one trial per condition
+        each, and real agent runs carry real variance that hasn't been
+        sampled here. The specific numbers above aren't safe to bet on
+        holding up on a second run. What holds is the shape of the
+        difference: the token line in the scoreboard earlier is the
+        story tuned for a demo. Completeness, precision, and — once the
+        skill actually came from this run instead of a borrowed one —
+        cost too, are the story that showed up the moment simulation
+        gave way to an actual run.
       </P>
 
       <H2>The caveat that keeps this honest</H2>

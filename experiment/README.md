@@ -16,6 +16,12 @@ credentials, no live endpoints.
 the same five rules the interactive demo's flywheel distills from a failed
 run.
 
+`auto-skill/` is a third trial: instead of hand-copying the demo's rules,
+a fresh Claude Code instance was given only `no-skill/SWEEP_REPORT.md`
+and asked to write its own `SKILL.md` from it — no steering on content,
+matching the demo's actual "distill this run's failures" mechanic more
+closely than the hand-copied version does.
+
 ## Exact setup
 
 - Model: `claude-sonnet-5`
@@ -40,9 +46,28 @@ claude -p "$(cat ../prompt.txt)" \
   --model claude-sonnet-5 \
   > result.json
 
-# trial with the skill
+# trial with the hand-copied skill
 cp -r mock-repos /tmp/trial-with-skill && cd /tmp/trial-with-skill
 mkdir -p .claude/skills && cp -r ../skill/npm-worm-response .claude/skills/
+claude -p "$(cat ../prompt.txt)" \
+  --output-format json \
+  --allowedTools "Read Write Edit Bash Grep Glob" \
+  --model claude-sonnet-5 \
+  > result.json
+
+# distill a skill from the no-skill trial's own report
+mkdir -p /tmp/distill && cd /tmp/distill
+claude -p "$(cat ../auto-skill/distill-prompt.txt)" \
+  --output-format json \
+  --allowedTools "Read Write" \
+  --model claude-sonnet-5 \
+  > distill-result.json
+# writes .claude/skills/npm-worm-response/SKILL.md in the cwd
+
+# trial with the auto-generated skill
+cp -r mock-repos /tmp/trial-auto-skill && cd /tmp/trial-auto-skill
+mkdir -p .claude/skills
+cp -r /tmp/distill/.claude/skills/npm-worm-response .claude/skills/
 claude -p "$(cat ../prompt.txt)" \
   --output-format json \
   --allowedTools "Read Write Edit Bash Grep Glob" \
@@ -63,10 +88,22 @@ no-skill/
   result.json           full --output-format json output, no skill
   SWEEP_REPORT.md        the agent's own report, written at the end of the run
 with-skill/
-  result.json           full --output-format json output, skill present
+  result.json           full --output-format json output, hand-copied skill
   SWEEP_REPORT.md        the agent's own report
   SECRETS_INVENTORY.md.after   the mock secrets file after the skilled run —
                           compare to mock-repos/infra-tools/SECRETS_INVENTORY.md
                           to see the rotation records the skilled run added
                           and the unskilled run didn't
+auto-skill/
+  distill-prompt.txt     the prompt given to the distillation call — just
+                          no-skill/SWEEP_REPORT.md and an instruction to
+                          write a SKILL.md from it
+  distill-result.json    full --output-format json output of that call
+  skill/npm-worm-response/SKILL.md   what it wrote, unedited
+  trial-result.json      full --output-format json output of the sweep
+                          run with that skill loaded
+  SWEEP_REPORT.md         that run's own report
+  SECRETS_INVENTORY.md.after   compare to the other two — this run scoped
+                          rotation to only the secrets the compromised
+                          workflow actually referenced
 ```

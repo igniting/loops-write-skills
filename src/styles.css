@@ -201,6 +201,10 @@ a {
   overflow: hidden;
 }
 
+.real-table-scroll {
+  overflow-x: auto;
+}
+
 .real-table table {
   width: 100%;
   border-collapse: collapse;
@@ -260,6 +264,16 @@ a {
     border-radius: 0;
     border-left: none;
     border-right: none;
+  }
+
+  .real-table th,
+  .real-table td {
+    padding: 6px 7px;
+    font-size: 11.5px;
+  }
+
+  .real-table thead th {
+    font-size: 10px;
   }
 }
 
