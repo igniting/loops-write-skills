@@ -40,8 +40,24 @@ a {
   color: var(--accent);
 }
 
+.post a,
+.site-footer a {
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(198, 75, 51, 0.35);
+  transition: text-decoration-color 0.15s ease;
+}
+
+.post a:hover,
+.site-footer a:hover {
+  text-decoration-color: currentColor;
+}
+
 .page {
-  max-width: 68ch;
+  /* A fixed px measure, not 68ch: .page doesn't share .post's font-size, so
+     ch here would resolve against the wrong font context and under-size
+     the reading column. 680px reads as roughly 68-72 characters/line at
+     .post's actual body size. */
+  max-width: 680px;
   margin: 0 auto;
   padding: 40px 20px 60px;
 }
@@ -132,7 +148,6 @@ a {
   background: var(--card);
   border: 1.5px solid var(--line);
   border-radius: 16px;
-  max-width: 100%;
 }
 
 .demo-figure figcaption {
@@ -245,5 +260,93 @@ a {
     border-radius: 0;
     border-left: none;
     border-right: none;
+  }
+}
+
+/* Desktop reading: let media breathe wider than the text column instead of
+   matching the mobile-narrow measure, and surface the headings as an
+   in-page nav in the freed-up margin. */
+@media (min-width: 860px) {
+  .demo-figure,
+  .shot-figure,
+  .real-table {
+    margin-left: -56px;
+    margin-right: -56px;
+  }
+
+  .post {
+    font-size: 18.5px;
+  }
+}
+
+.toc {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .demo-figure,
+  .shot-figure,
+  .real-table {
+    margin-left: -80px;
+    margin-right: -80px;
+  }
+
+  .page {
+    /* column-gap must clear the figure bleed above (80px) with room to
+       spare, or bled figures overlap the TOC column. */
+    max-width: 1060px;
+    display: grid;
+    grid-template-columns: 680px 220px;
+    column-gap: 140px;
+    align-items: start;
+  }
+
+  .page > .site-header,
+  .page > main,
+  .page > .site-footer {
+    grid-column: 1;
+  }
+
+  .toc {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    position: sticky;
+    top: 48px;
+    align-self: start;
+  }
+
+  .toc-label {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 2px solid var(--line);
+  }
+
+  .toc a {
+    display: block;
+    padding: 6px 0 6px 16px;
+    margin-left: -2px;
+    border-left: 2px solid transparent;
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    color: var(--accent);
+    border-left-color: var(--accent);
   }
 }

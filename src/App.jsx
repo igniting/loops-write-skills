@@ -1,4 +1,19 @@
-import Post from "./Post.jsx";
+import Post, { SECTIONS, slugify } from "./Post.jsx";
+
+function TableOfContents() {
+  return (
+    <nav className="toc" aria-label="Table of contents">
+      <div className="toc-label">On this page</div>
+      <ol>
+        {SECTIONS.map((title) => (
+          <li key={title}>
+            <a href={`#${slugify(title)}`}>{title}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
 
 export default function App() {
   return (
@@ -34,6 +49,8 @@ export default function App() {
           </a>
         </p>
       </footer>
+
+      <TableOfContents />
     </div>
   );
 }

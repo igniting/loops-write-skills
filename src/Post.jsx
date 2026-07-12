@@ -10,12 +10,23 @@ import tokenScoreboardShot from "./assets/screenshots/05-token-scoreboard.png";
 // edits stay a copyedit, not a JSX archaeology dig. Inline markdown
 // (**bold**, *italic*, `code`, [text](url)) is parsed by renderInline below.
 
-function slugify(text) {
+export function slugify(text) {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 }
+
+// Kept in sync with the <H2> headings below — used by the desktop table of
+// contents in App.jsx so the section list lives in one place.
+export const SECTIONS = [
+  "Two primitives, two different questions",
+  "The demo",
+  "The flywheel",
+  "The real run",
+  "The caveat that keeps this honest",
+  "Capability didn't increase. It relocated.",
+];
 
 const LINK_RE = /^\[([^\]]+)\]\(([^)]+)\)$/;
 
