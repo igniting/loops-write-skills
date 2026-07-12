@@ -3,6 +3,7 @@ import naiveRunShot from "./assets/screenshots/01-naive-run.png";
 import distilledSkillShot from "./assets/screenshots/02-distilled-skill.png";
 import improvedRunShot from "./assets/screenshots/03-improved-run.png";
 import scoreboardShot from "./assets/screenshots/04-scoreboard.png";
+import tokenScoreboardShot from "./assets/screenshots/05-token-scoreboard.png";
 
 // Blog prose lives here as plain strings (source: content/blog.md) so future
 // edits stay a copyedit, not a JSX archaeology dig. Inline markdown
@@ -29,10 +30,10 @@ function P({ children, italic }) {
   return <p className={italic ? "italic" : undefined}>{renderInline(children)}</p>;
 }
 
-function Shot({ src, caption }) {
+function Shot({ src, caption, width, height }) {
   return (
     <figure className="shot-figure">
-      <img src={src} alt={caption} loading="lazy" />
+      <img src={src} alt={caption} width={width} height={height} loading="lazy" />
       <figcaption>{renderInline(caption)}</figcaption>
     </figure>
   );
@@ -140,6 +141,8 @@ export default function Post() {
 
       <Shot
         src={naiveRunShot}
+        width={908}
+        height={756}
         caption='One sweep, zero discoveries, an instant "clean," and an audit that finds all five indicators still live seventy-two hours later.'
       />
 
@@ -169,6 +172,8 @@ export default function Post() {
 
       <Shot
         src={distilledSkillShot}
+        width={908}
+        height={912}
         caption='The same file, one post-mortem later: four rules, each tagged "learned from last run."'
       />
 
@@ -189,21 +194,53 @@ export default function Post() {
 
       <Shot
         src={improvedRunShot}
+        width={908}
+        height={2392}
         caption="Same agent, same prompt, skill v4 loaded: six systematic sweeps, everything found and properly remediated, clean."
       />
 
       <P>
         Nothing in that second run is a smarter model. It's the same
         agent, the same prompt, running against a checklist it didn't have
-        an hour earlier. Run the cycle a few more times and the scoreboard
-        makes the same point in aggregate — the failed self-judged run
-        cost tokens and caught nothing, and every run after distillation
-        comes back clean, cheaper each time the checklist doesn't have to
-        be rediscovered from scratch.
+        an hour earlier. To see what that checklist is actually worth,
+        hold everything else fixed and flip only the skill: same loop,
+        same independent verifier forcing a re-sweep until the scanner
+        comes back clean, skill off then on. Without it, the agent still
+        gets there, but by trial and error — botching a fix, retrying,
+        sweeping again to catch what the last sweep missed. That trial and
+        error is also where the fifth rule finally gets learned: this run
+        actually attempts fixes and gets some wrong, so the post-mortem
+        teaches pin-don't-reinstall along with the other four, something
+        the self-judged run upstream never did enough to learn.
+      </P>
+
+      <Shot
+        src={tokenScoreboardShot}
+        width={908}
+        height={452}
+        caption="Same task, same verifier, only the skill toggled: 11 sweeps and 138k tokens without it, 8 sweeps and 96k tokens with it."
+      />
+
+      <P>
+        That gap held up over repeated runs, not just this one: the
+        unskilled version costs roughly twice the tokens on average, and
+        about one time in four it doesn't converge at all — it pins
+        against the loop's own sweep limit still compromised, having
+        spent more tokens than any successful run to show for it. The
+        skilled version hasn't failed to converge yet. None of that is a
+        smarter model working faster. It's a search — try something,
+        check, retry — being replaced by a lookup.
+      </P>
+      <P>
+        Run the cycle a few more times with the skill in place and the
+        story stops being about any single run's cost and becomes one
+        about consistency instead.
       </P>
 
       <Shot
         src={scoreboardShot}
+        width={908}
+        height={674}
         caption="One failure, then a run of clean sweeps. Same agent throughout; only the file it's reading got better."
       />
 

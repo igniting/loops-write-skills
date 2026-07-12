@@ -32,7 +32,13 @@ Notice what's *not* in that file yet. There's a fifth rule the skill hasn't lear
 
 ![Same agent, same prompt, skill v4 loaded: six systematic sweeps, everything found and properly remediated, clean.](../src/assets/screenshots/03-improved-run.png)
 
-Nothing in that second run is a smarter model. It's the same agent, the same prompt, running against a checklist it didn't have an hour earlier. Run the cycle a few more times and the scoreboard makes the same point in aggregate — the failed self-judged run cost tokens and caught nothing, and every run after distillation comes back clean, cheaper each time the checklist doesn't have to be rediscovered from scratch.
+Nothing in that second run is a smarter model. It's the same agent, the same prompt, running against a checklist it didn't have an hour earlier. To see what that checklist is actually worth, hold everything else fixed and flip only the skill: same loop, same independent verifier forcing a re-sweep until the scanner comes back clean, skill off then on. Without it, the agent still gets there, but by trial and error — botching a fix, retrying, sweeping again to catch what the last sweep missed. That trial and error is also where the fifth rule finally gets learned: this run actually attempts fixes and gets some wrong, so the post-mortem teaches pin-don't-reinstall along with the other four, something the self-judged run upstream never did enough to learn.
+
+![Same task, same verifier, only the skill toggled: 11 sweeps and 138k tokens without it, 8 sweeps and 96k tokens with it.](../src/assets/screenshots/05-token-scoreboard.png)
+
+That gap held up over repeated runs, not just this one: the unskilled version costs roughly twice the tokens on average, and about one time in four it doesn't converge at all — it pins against the loop's own sweep limit still compromised, having spent more tokens than any successful run to show for it. The skilled version hasn't failed to converge yet. None of that is a smarter model working faster. It's a search — try something, check, retry — being replaced by a lookup.
+
+Run the cycle a few more times with the skill in place and the story stops being about any single run's cost and becomes one about consistency instead.
 
 ![One failure, then a run of clean sweeps. Same agent throughout; only the file it's reading got better.](../src/assets/screenshots/04-scoreboard.png)
 
