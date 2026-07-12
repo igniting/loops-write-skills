@@ -139,13 +139,13 @@ export default function Post() {
         security tooling never even inspects.
       </P>
       <P>
-        If you run JavaScript in production, you ran the same fire drill I
-        did: grep the lockfiles, check the install hooks, rotate
+        If you run JavaScript in production, you ran a version of this
+        fire drill: grep the lockfiles, check the install hooks, rotate
         everything, and spend the rest of the week wondering what you
-        missed. That last question — *what did I miss* — turns out to be
-        the whole story. It's the reason the npm worm is the best lens I've
-        found for explaining the two primitives that have quietly reshaped
-        how coding agents work over the last few months: **loops** and
+        missed. That last question — *what did you miss* — turns out to
+        be the whole story. It's what makes the npm worm the best lens
+        for explaining the two primitives that have quietly reshaped how
+        coding agents work over the last few months: **loops** and
         **skills**. Not because security is special, but because sweeping
         for a supply-chain worm has every property that separates agent
         work from chatbot work. It recurs. It has a precise definition of
