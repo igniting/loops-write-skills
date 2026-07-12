@@ -101,33 +101,6 @@ a {
   color: var(--ink-soft);
 }
 
-.post ol {
-  margin: 0 0 22px;
-  padding-left: 1.4em;
-}
-
-.post ol li {
-  margin-bottom: 8px;
-}
-
-.post h2 {
-  font-family: "Space Grotesk", system-ui, sans-serif;
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.25;
-  margin: 44px 0 18px;
-  scroll-margin-top: 24px;
-}
-
-.post h2 a.anchor {
-  color: inherit;
-  text-decoration: none;
-}
-
-.post h2 a.anchor:hover {
-  color: var(--accent);
-}
-
 .post hr {
   border: none;
   border-top: 1.5px solid var(--line);
@@ -151,6 +124,27 @@ a {
   font-style: italic;
   color: var(--ink-soft);
   text-align: center;
+}
+
+.shot-figure {
+  margin: 28px 0;
+}
+
+.shot-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+}
+
+.shot-figure figcaption {
+  margin-top: 8px;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink-soft);
 }
 
 .site-footer {
