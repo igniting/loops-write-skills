@@ -147,6 +147,50 @@ a {
   color: var(--ink-soft);
 }
 
+.real-table {
+  margin: 28px 0;
+  background: var(--card);
+  border: 1.5px solid var(--deep);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.real-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.real-table th,
+.real-table td {
+  padding: 9px 14px;
+  text-align: right;
+  font-family: "IBM Plex Mono", monospace;
+}
+
+.real-table th:first-child,
+.real-table td:first-child {
+  text-align: left;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 600;
+}
+
+.real-table thead th {
+  background: var(--deep);
+  color: #eef3ef;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.real-table tbody tr:nth-child(even) {
+  background: rgba(47, 74, 67, 0.05);
+}
+
+.real-table tbody tr:not(:last-child) td {
+  border-bottom: 1px solid var(--line);
+}
+
 .site-footer {
   margin-top: 60px;
   padding-top: 20px;

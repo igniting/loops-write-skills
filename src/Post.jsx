@@ -39,6 +39,38 @@ function Shot({ src, caption, width, height }) {
   );
 }
 
+function RealDataTable() {
+  const rows = [
+    ["Turns", "28", "33"],
+    ["Real cost", "$1.0041", "$0.9653"],
+    ["Output tokens", "19,250", "20,315"],
+    ["Cache creation (fresh context)", "68,372", "44,182"],
+    ["Cache read (reused context)", "1,013,698", "1,314,806"],
+  ];
+  return (
+    <div className="real-table">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>No skill</th>
+            <th>Skill present</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, a, b]) => (
+            <tr key={label}>
+              <td>{label}</td>
+              <td>{a}</td>
+              <td>{b}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default function Post() {
   return (
     <article className="post">
@@ -262,6 +294,81 @@ export default function Post() {
         mature enough that a nobody-watching schedule can be trusted,
         which is to say: after the flywheel has already turned a few
         times, never before.
+      </P>
+      <P>
+        I didn't want to leave that claim sitting on a simulation, so I
+        tested it against something real. I built three mock repositories
+        carrying the same five indicators as the demo — a poisoned
+        lockfile entry, a weaponized `binding.gyp` install hook, a rogue
+        GitHub Actions workflow, an exposed-secrets inventory — wrote a
+        real `SKILL.md` with the same five rules, and pointed an actual
+        Claude Code agent at the repos twice: once with no skill
+        available, once with the skill file sitting in `.claude/skills/`.
+        Same prompt both times, same starting files, real API usage read
+        back from the session's own accounting, not a number I wrote into
+        a `push()` call myself.
+      </P>
+
+      <RealDataTable />
+
+      <P>
+        That table does not tell the demo's story. The skilled run took
+        *more* turns — 33 against 28 — and processed more total tokens by
+        every measure except cache creation, and came out only about 4%
+        cheaper in real dollars, not the roughly-half the simulation
+        dramatizes. If this table were all I had, the honest headline
+        would be "the skill didn't obviously save money."
+      </P>
+      <P>
+        But cost wasn't where the skill actually showed up. Only the
+        skilled run followed its fifth rule all the way through: it
+        updated the mock secrets inventory with rotation records for all
+        three exposed credentials, flagging that someone still had to do
+        the actual rotation in the real npm/GitHub/AWS consoles, but
+        leaving a paper trail that it happened. The unskilled run found
+        the same three secrets needed rotating and just said so, in a
+        sentence, with nothing written down anywhere. Same finding,
+        different completeness. A checklist doesn't only make an agent
+        faster. It makes an agent finish.
+      </P>
+      <P>
+        Then there's the more interesting divergence, and it happened in
+        the trial *without* the skill, which is the point: given real
+        tools instead of a script, the agent checked the actual npm
+        registry and found that the `@mastra/core` version pinned in
+        `package.json` had been published weeks before the June 17
+        incident, with no unpublish gap anywhere in its history — nothing
+        matching the compromise pattern it found everywhere else in the
+        repos. It declined to touch it. The demo can't do that. Its
+        ground truth is five issues, hardcoded, and the agent inside it is
+        always correct to distrust `@mastra/core` because the code
+        grading it says so. A real agent doesn't get graded against a
+        script; it gets graded against the actual state of a registry it
+        can query, and it can be right in a way the demo has no mechanism
+        for representing — by correctly deciding something *isn't*
+        broken. "You can only verify what you know to check" turns out to
+        cut in both directions. It's also the only thing standing between
+        a sweep and a false positive.
+      </P>
+      <P>
+        The friction was real too. The skilled run tried to follow its
+        third rule — pin the dependency and write `ignore-scripts=true`
+        to a fresh `.npmrc` — and the sandbox's own file permissions
+        denied the write. It adapted and moved on; the final report
+        doesn't even mention the stumble. A hand-tuned simulation doesn't
+        have a permission system to bump into. A real agent does, and
+        absorbing that kind of friction without stalling out is part of
+        what "the loop" has to mean in practice, not just in the pitch.
+      </P>
+      <P>
+        None of this is a controlled study — one trial per condition, and
+        real agent runs carry real variance I haven't sampled. I wouldn't
+        bet on the specific numbers above holding up on a second run. What
+        I would bet on is the shape of the difference: the token line in
+        the scoreboard earlier is the story tuned for a demo.
+        Completeness, and the ability to correctly decide something is
+        fine, are the story that showed up the moment I stopped
+        simulating and actually ran it.
       </P>
       <P>
         That flywheel has one step worth treating with real suspicion,
