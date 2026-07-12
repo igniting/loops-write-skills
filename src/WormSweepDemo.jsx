@@ -5,7 +5,7 @@ const C = {
   pageBg: "#ECEDE8", ink: "#24282B", inkSoft: "#5E6660", card: "#FFFFFF",
   line: "#D7DAD2", accent: "#C64B33", deep: "#2F4A43", termBg: "#16191D",
   red: "#E0685C", green: "#7FBB6A", yellow: "#D8A657", cyan: "#7FB4CA",
-  magenta: "#C583C5", dim: "#6E756E", paper: "#FDFBF3", paperLine: "#E4DDC2",
+  magenta: "#C583C5", dim: "#8A918A", paper: "#FDFBF3", paperLine: "#E4DDC2",
 };
 
 // ────────────────────────── rules the skill can learn ──────────────────────────
@@ -306,7 +306,6 @@ export default function WormSweepDemo() {
   return (
     <div style={{ minHeight: "100vh", background: C.pageBg, color: C.ink, fontFamily: "'Space Grotesk', system-ui, sans-serif", padding: "18px 12px 40px" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap');
         button:focus-visible { outline: 3px solid ${C.accent}; outline-offset: 2px; }
         @keyframes inkIn { from { background: #F3E4B8; } to { background: transparent; } }
         .fresh-rule { animation: inkIn 2.5s ease-out; }

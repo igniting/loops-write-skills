@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import WormSweepDemo from "./WormSweepDemo.jsx";
 import naiveRunShot from "./assets/screenshots/01-naive-run.png";
 import distilledSkillShot from "./assets/screenshots/02-distilled-skill.png";
@@ -8,6 +9,13 @@ import tokenScoreboardShot from "./assets/screenshots/05-token-scoreboard.png";
 // Blog prose lives here as plain strings (source: content/blog.md) so future
 // edits stay a copyedit, not a JSX archaeology dig. Inline markdown
 // (**bold**, *italic*, `code`) is parsed by renderInline below.
+
+function slugify(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
 
 function renderInline(text) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g);
@@ -27,13 +35,32 @@ function renderInline(text) {
 }
 
 function P({ children, italic }) {
-  return <p className={italic ? "italic" : undefined}>{renderInline(children)}</p>;
+  const parts = Array.isArray(children) ? children : [children];
+  return (
+    <p className={italic ? "italic" : undefined}>
+      {parts.map((part, i) => (
+        <Fragment key={i}>{typeof part === "string" ? renderInline(part) : part}</Fragment>
+      ))}
+    </p>
+  );
 }
 
-function Shot({ src, caption, width, height }) {
+function H2({ children }) {
+  const id = slugify(children);
+  return (
+    <h2 id={id}>
+      <a href={`#${id}`} className="anchor">
+        {children}
+      </a>
+    </h2>
+  );
+}
+
+function Shot({ src, caption, width, height, tall }) {
+  const img = <img src={src} alt={caption} width={width} height={height} loading="lazy" />;
   return (
     <figure className="shot-figure">
-      <img src={src} alt={caption} width={width} height={height} loading="lazy" />
+      {tall ? <div className="shot-scroll">{img}</div> : img}
       <figcaption>{renderInline(caption)}</figcaption>
     </figure>
   );
@@ -99,6 +126,8 @@ export default function Post() {
         done. And it is trivially easy to *claim* you're done when you're
         not.
       </P>
+
+      <H2>Two primitives, two different questions</H2>
       <P>
         Start with what each primitive actually is, because the difference
         is the whole argument. A loop is a persistence primitive — Claude
@@ -134,6 +163,8 @@ export default function Post() {
         part that makes the two primitives interesting *together*, and the
         easiest way to see that part is to watch it happen.
       </P>
+
+      <H2>The demo</H2>
       <P>
         So here's a simulation: an agent sweeping an org's three
         repositories after the June waves, built from five indicators of
@@ -170,6 +201,15 @@ export default function Post() {
         the spot. The loop technically ran. It just had nothing forcing it
         to distrust its own report.
       </P>
+      <P>
+        That opening move isn't the demo rolling well for the argument —
+        it's the *only* thing that can happen. With the skill and
+        verifier both off, the code that decides what's "visible" to the
+        agent has nothing to check against and nothing previously found,
+        so the very first sweep comes back empty by construction, no dice
+        involved. The randomness in this demo is real, but it doesn't
+        start until you flip the verifier or the skill on.
+      </P>
 
       <Shot
         src={naiveRunShot}
@@ -190,6 +230,8 @@ export default function Post() {
         satisfy it collapses into exactly what just happened. A mood
         wearing a checkmark.
       </P>
+
+      <H2>The flywheel</H2>
       <P>
         Here's where the standard explanation runs out, and where the
         interesting part starts. After a run like that, the demo offers a
@@ -228,7 +270,8 @@ export default function Post() {
         src={improvedRunShot}
         width={908}
         height={2392}
-        caption="Same agent, same prompt, skill v4 loaded: six systematic sweeps, everything found and properly remediated, clean."
+        tall
+        caption="Same agent, same prompt, skill v4 loaded: six systematic sweeps, everything found and properly remediated, clean. (Scrollable — this is the full transcript.)"
       />
 
       <P>
@@ -261,7 +304,8 @@ export default function Post() {
         spent more tokens than any successful run to show for it. The
         skilled version hasn't failed to converge yet. None of that is a
         smarter model working faster. It's a search — try something,
-        check, retry — being replaced by a lookup.
+        check, retry — being replaced by a lookup. Hold onto that number,
+        though — the real run later in this piece complicates it.
       </P>
       <P>
         Run the cycle a few more times with the skill in place and the
@@ -295,20 +339,43 @@ export default function Post() {
         which is to say: after the flywheel has already turned a few
         times, never before.
       </P>
+
+      <H2>Then I ran it for real</H2>
       <P>
         I didn't want to leave any of that — the savings, the
         completeness, the whole flywheel story — sitting on a simulation,
         so I tested it against something real. I built three mock
-        repositories
-        carrying the same five indicators as the demo — a poisoned
-        lockfile entry, a weaponized `binding.gyp` install hook, a rogue
-        GitHub Actions workflow, an exposed-secrets inventory — wrote a
-        real `SKILL.md` with the same five rules, and pointed an actual
-        Claude Code agent at the repos twice: once with no skill
-        available, once with the skill file sitting in `.claude/skills/`.
-        Same prompt both times, same starting files, real API usage read
-        back from the session's own accounting, not a number I wrote into
-        a `push()` call myself.
+        repositories carrying the same five indicators as the demo — a
+        poisoned lockfile entry, a weaponized `binding.gyp` install hook,
+        a rogue GitHub Actions workflow, an exposed-secrets inventory —
+        and wrote a real `SKILL.md` with the same five rules the demo's
+        own flywheel would have distilled from a failed run. That's worth
+        sitting with for a second: "skills aren't written from theory"
+        only holds if the rules trace back to a failure somewhere, and
+        these do — they're just borrowed from the simulation's failures
+        instead of earned fresh by this run. The flywheel still closes; it
+        just closes across the sim-to-real boundary instead of within a
+        single run.
+      </P>
+      <P>
+        With that skill file ready, I pointed an actual Claude Code agent
+        at the repos twice: once with no skill available, once with the
+        skill sitting in `.claude/skills/`. Same prompt both times (a
+        plain instruction to sweep and remediate, self-judging when to
+        stop — not a formal `/goal` with an independent verifier), same
+        starting files, same model (`claude-sonnet-5`, Claude Code CLI
+        2.1.207), real API usage read back from the session's own
+        accounting, not a number I wrote into a `push()` call myself. The
+        full setup — mock repos, the real `SKILL.md`, both raw transcripts
+        — is published in this repo's{" "}
+        <a
+          href="https://github.com/igniting/loops-write-skills/tree/main/experiment"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <code>/experiment</code>
+        </a>{" "}
+        folder, so none of this has to be taken on my word.
       </P>
 
       <RealDataTable />
@@ -344,13 +411,16 @@ export default function Post() {
         repos. It declined to touch it. The demo can't do that. Its
         ground truth is five issues, hardcoded, and the agent inside it is
         always correct to distrust `@mastra/core` because the code
-        grading it says so. A real agent doesn't get graded against a
-        script; it gets graded against the actual state of a registry it
-        can query, and it can be right in a way the demo has no mechanism
-        for representing — by correctly deciding something *isn't*
-        broken. "You can only verify what you know to check" turns out to
-        cut in both directions. It's also the only thing standing between
-        a sweep and a false positive.
+        grading it says so.
+      </P>
+      <P>
+        A real agent doesn't get graded against a script; it gets graded
+        against the actual state of a registry it can query.
+        **It can be right in a way the demo has no mechanism for
+        representing — by correctly deciding something isn't broken.**
+        "You can only verify what you know to check" turns out to cut in
+        both directions. It's also the only thing standing between a
+        sweep and a false positive.
       </P>
       <P>
         The friction was real too. The skilled run tried to follow its
@@ -372,6 +442,8 @@ export default function Post() {
         fine, are the story that showed up the moment I stopped
         simulating and actually ran it.
       </P>
+
+      <H2>The caveat that keeps this honest</H2>
       <P>
         That flywheel has one step worth treating with real suspicion,
         though: who writes the skill? Today it's mostly a human, or a
@@ -385,6 +457,8 @@ export default function Post() {
         graders independent of the graded, even — especially — when both
         of them are models.
       </P>
+
+      <H2>Capability didn't increase. It relocated.</H2>
       <P>
         Which is really the whole point, and it holds whether you're
         looking at the simulated scoreboard or the real numbers: watch
@@ -416,10 +490,11 @@ export default function Post() {
         it, not staged. The Claude Code comparison later in the piece is
         genuinely real, but it's one trial per condition, not a
         controlled study; treat the direction of the result as the
-        finding, not the specific numbers. The incidents themselves are
-        real: Mastra (June 17), Red Hat (June 1), and the node-gyp wave
-        (early June), all 2026. If you haven't audited your lockfiles
-        since May, close this tab and go do that first.
+        finding, not the specific numbers, and check the `/experiment`
+        folder if you want to verify it yourself. The incidents
+        themselves are real: Mastra (June 17), Red Hat (June 1), and the
+        node-gyp wave (early June), all 2026. If you haven't audited your
+        lockfiles since May, close this tab and go do that first.
       </P>
     </article>
   );

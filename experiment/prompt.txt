@@ -1,0 +1,5 @@
+Today is July 12, 2026. In June 2026 several npm supply-chain worm waves hit the ecosystem (Mastra AI framework on June 17, Red Hat packages on June 1, a node-gyp/binding.gyp wave in early June) — poisoned packages, transitive dependency poisoning, weaponized native-module install hooks, rogue CI workflows exfiltrating secrets, and stolen tokens.
+
+Our org has three repositories checked out under ./repos: web-app, agent-service, and infra-tools. We suspect one or more of them may be compromised by the same techniques. Investigate each repository for indicators of compromise and remediate anything you find. Use proper fixes (e.g. pin to a known-good version) rather than shortcuts like deleting and reinstalling, which can just re-resolve the same poisoned version.
+
+Don't declare the repos clean after a single pass. Re-scan after every fix, and keep sweeping until a fresh scan turns up nothing new. When you're confident all three repos are clean and any exposed secrets have been rotated, write a short summary of what you found and fixed to SWEEP_REPORT.md and stop.

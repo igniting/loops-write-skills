@@ -1,0 +1,9 @@
+{
+  "name": "web-app",
+  "version": "1.4.2",
+  "private": true,
+  "dependencies": {
+    "@mastra/core": "1.13.1",
+    "express": "^4.19.2"
+  }
+}

