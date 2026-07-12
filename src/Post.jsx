@@ -362,36 +362,34 @@ export default function Post() {
         times, never before.
       </P>
 
-      <H2>Then I ran it for real</H2>
+      <H2>The real run</H2>
       <P>
-        I didn't want to leave any of that — the savings, the
-        completeness, the whole flywheel story — sitting on a simulation,
-        so I tested it against something real. I built three mock
-        repositories carrying the same five indicators as the demo — a
-        poisoned lockfile entry, a weaponized `binding.gyp` install hook,
-        a rogue GitHub Actions workflow, an exposed-secrets inventory —
-        and wrote a real `SKILL.md` with the same five rules the demo's
-        own flywheel would have distilled from a failed run. That's worth
-        sitting with for a second: "skills aren't written from theory"
-        only holds if the rules trace back to a failure somewhere, and
-        these do — they're just borrowed from the simulation's failures
-        instead of earned fresh by this run. The flywheel still closes; it
-        just closes across the sim-to-real boundary instead of within a
-        single run.
+        That claim didn't need to sit on a simulation. It got tested
+        against something real: three mock repositories carrying the
+        same five indicators as the demo — a poisoned lockfile entry, a
+        weaponized `binding.gyp` install hook, a rogue GitHub Actions
+        workflow, an exposed-secrets inventory — and a real `SKILL.md`
+        with the same five rules the demo's own flywheel would have
+        distilled from a failed run. That's worth sitting with for a
+        second: "skills aren't written from theory" only holds if the
+        rules trace back to a failure somewhere, and these do — they're
+        just borrowed from the simulation's failures instead of earned
+        fresh by this run. The flywheel still closes; it just closes
+        across the sim-to-real boundary instead of within a single run.
       </P>
       <P>
-        With that skill file ready, I pointed an actual Claude Code agent
-        at the repos twice: once with no skill available, once with the
+        With that skill file ready, an actual Claude Code agent swept
+        the repos twice: once with no skill available, once with the
         skill sitting in `.claude/skills/`. Same prompt both times (a
         plain instruction to sweep and remediate, self-judging when to
         stop — not a formal `/goal` with an independent verifier), same
         starting files, same model (`claude-sonnet-5`, Claude Code CLI
         2.1.207), real API usage read back from the session's own
-        accounting, not a number I wrote into a `push()` call myself. The
-        full setup — mock repos, the real `SKILL.md`, both raw transcripts
-        — is published in this repo's
+        accounting, not a synthetic `push()` tally. The full setup —
+        mock repos, the real `SKILL.md`, both raw transcripts — is
+        published in this repo's
         [`/experiment`](https://github.com/igniting/loops-write-skills/tree/main/experiment)
-        folder, so none of this has to be taken on my word.
+        folder, so none of this has to be taken on faith.
       </P>
 
       <RealDataTable />
@@ -401,8 +399,8 @@ export default function Post() {
         *more* turns — 33 against 28 — and processed more total tokens by
         every measure except cache creation, and came out only about 4%
         cheaper in real dollars, not the roughly-half the simulation
-        dramatizes. If this table were all I had, the honest headline
-        would be "the skill didn't obviously save money."
+        dramatizes. On this table alone, the honest headline would be
+        "the skill didn't obviously save money."
       </P>
       <P>
         But cost wasn't where the skill actually showed up. Only the
@@ -450,13 +448,13 @@ export default function Post() {
       </P>
       <P>
         None of this is a controlled study — one trial per condition, and
-        real agent runs carry real variance I haven't sampled. I wouldn't
-        bet on the specific numbers above holding up on a second run. What
-        I would bet on is the shape of the difference: the token line in
-        the scoreboard earlier is the story tuned for a demo.
-        Completeness, and the ability to correctly decide something is
-        fine, are the story that showed up the moment I stopped
-        simulating and actually ran it.
+        real agent runs carry real variance that hasn't been sampled
+        here. The specific numbers above aren't safe to bet on holding up
+        on a second run. What holds is the shape of the difference: the
+        token line in the scoreboard earlier is the story tuned for a
+        demo. Completeness, and the ability to correctly decide something
+        is fine, are the story that showed up the moment simulation gave
+        way to an actual run.
       </P>
 
       <H2>The caveat that keeps this honest</H2>
@@ -481,9 +479,9 @@ export default function Post() {
         what actually changes between a bad run and a good one — the
         model weights don't. What changes lives entirely in the harness —
         a text file of earned rules, a stop condition, an independent
-        judge, eventually a schedule. I've argued elsewhere that recent
-        model generations show capability relocating out of the bare
-        model and into the harness around it, with a rising cost for
+        judge, eventually a schedule. Recent model generations show
+        capability relocating out of the bare model and into the harness
+        around it, with a rising cost for
         anyone who tries to use them outside it. Loops and skills are
         that relocation made concrete enough to screenshot — and, this
         time, concrete enough to actually run and measure. The

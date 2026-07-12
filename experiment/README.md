@@ -1,8 +1,7 @@
 # The real Claude Code experiment
 
-This is the setup behind the "Then I ran it for real" section of the blog
-post — published so the numbers in that section don't have to be taken on
-faith.
+This is the setup behind the "The real run" section of the blog post —
+published so the numbers in that section don't have to be taken on faith.
 
 ## What this is
 
