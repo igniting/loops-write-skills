@@ -8,7 +8,7 @@ import tokenScoreboardShot from "./assets/screenshots/05-token-scoreboard.png";
 
 // Blog prose lives here as plain strings (source: content/blog.md) so future
 // edits stay a copyedit, not a JSX archaeology dig. Inline markdown
-// (**bold**, *italic*, `code`) is parsed by renderInline below.
+// (**bold**, *italic*, `code`, [text](url)) is parsed by renderInline below.
 
 function slugify(text) {
   return text
@@ -17,8 +17,10 @@ function slugify(text) {
     .replace(/(^-|-$)/g, "");
 }
 
+const LINK_RE = /^\[([^\]]+)\]\(([^)]+)\)$/;
+
 function renderInline(text) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*|\[[^\]]+\]\([^)]+\))/g);
   return parts.map((part, i) => {
     if (!part) return null;
     if (part.startsWith("**") && part.endsWith("**")) {
@@ -26,6 +28,17 @@ function renderInline(text) {
     }
     if (part.startsWith("`") && part.endsWith("`")) {
       return <code key={i}>{part.slice(1, -1)}</code>;
+    }
+    const link = part.match(LINK_RE);
+    if (link) {
+      let label = link[1];
+      const isCode = label.startsWith("`") && label.endsWith("`");
+      if (isCode) label = label.slice(1, -1);
+      return (
+        <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer">
+          {isCode ? <code>{label}</code> : label}
+        </a>
+      );
     }
     if (part.startsWith("*") && part.endsWith("*")) {
       return <em key={i}>{part.slice(1, -1)}</em>;
@@ -105,12 +118,14 @@ export default function Post() {
         On June 17, 2026, attackers took over a maintainer account and
         republished more than 140 packages in the Mastra AI framework's npm
         scope in roughly nineteen minutes. Each one pulled in a typosquatted
-        dependency that harvested credentials and phoned home. Microsoft
-        later attributed the operation to Sapphire Sleet, a North Korean
-        state actor — and it wasn't an isolated hit. It was the third wave
-        in three weeks: 32 Red Hat packages on June 1, then 57 more a few
-        days later via a weaponized `binding.gyp`, a file most security
-        tooling never even inspects.
+        dependency that harvested credentials and phoned home. [Microsoft
+        later attributed](https://www.microsoft.com/en-us/security/blog/2026/06/17/postinstall-payload-inside-mastra-npm-supply-chain-compromise/)
+        the operation to Sapphire Sleet, a North Korean state actor — and it
+        wasn't an isolated hit. It was the third wave in three weeks: [32 Red
+        Hat packages](https://access.redhat.com/security/vulnerabilities/RHSB-2026-006)
+        on June 1, then [57 more](https://snyk.io/blog/node-gyp-supply-chain-compromise-self-propagating-npm-worm-binding-gyp/)
+        a few days later via a weaponized `binding.gyp`, a file most
+        security tooling never even inspects.
       </P>
       <P>
         If you run JavaScript in production, you ran the same fire drill I
@@ -131,14 +146,18 @@ export default function Post() {
       <P>
         Start with what each primitive actually is, because the difference
         is the whole argument. A loop is a persistence primitive — Claude
-        Code shipped `/loop` in March 2026, running the agent on a timer or
-        self-paced, checking a stop condition between iterations. `/goal`
-        followed two months later with a twist that matters: a *separate*
-        small model reads the transcript and independently decides whether
-        the goal is met, so the agent never grades its own homework.
-        `/schedule` then moves the whole arrangement to the cloud as a
-        routine, triggered by an event or a clock with no human in the
-        room. (Codex shipped an equivalent around the same time.) Strip
+        Code shipped
+        [`/loop`](https://code.claude.com/docs/en/scheduled-tasks#run-a-prompt-repeatedly-with-%2Floop)
+        in March 2026, running the agent on a timer or self-paced,
+        checking a stop condition between iterations.
+        [`/goal`](https://code.claude.com/docs/en/goal) followed two
+        months later with a twist that matters: a *separate* small model
+        reads the transcript and independently decides whether the goal
+        is met, so the agent never grades its own homework.
+        [`/schedule`](https://code.claude.com/docs/en/scheduled-tasks)
+        then moves the whole arrangement to the cloud as a routine,
+        triggered by an event or a clock with no human in the room.
+        (Codex shipped an equivalent around the same time.) Strip
         away the branding and "loop engineering" is really three
         decisions: what triggers each iteration, what condition terminates
         it, and *who* is trusted to judge that condition.
@@ -328,10 +347,13 @@ export default function Post() {
         `package.json`" exists because someone's first sweep missed a
         transitive dependency. "Patch-without-rotate means you're still
         owned" exists because someone patched without rotating and got
-        republished overnight. Anthropic's own loop guidance says it
-        plainly: when an iteration fails, don't just fix the instance —
-        encode the fix so every future iteration inherits it. Skills
-        aren't written from theory. **Skills are compressed loop history.**
+        republished overnight.
+        [Anthropic's own skill-authoring guidance](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
+        says it plainly: build evaluations from a Claude that fails the
+        task *without* the skill first, then write only enough to close
+        that specific gap — don't just fix the instance, encode the fix
+        so every future run inherits it. Skills aren't written from
+        theory. **Skills are compressed loop history.**
         The loop is how the system works; the skill is how the system
         remembers — which also settles the question of when a loop
         graduates to a `/schedule` routine. It graduates when the skill is
@@ -367,14 +389,8 @@ export default function Post() {
         2.1.207), real API usage read back from the session's own
         accounting, not a number I wrote into a `push()` call myself. The
         full setup — mock repos, the real `SKILL.md`, both raw transcripts
-        — is published in this repo's{" "}
-        <a
-          href="https://github.com/igniting/loops-write-skills/tree/main/experiment"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <code>/experiment</code>
-        </a>{" "}
+        — is published in this repo's
+        [`/experiment`](https://github.com/igniting/loops-write-skills/tree/main/experiment)
         folder, so none of this has to be taken on my word.
       </P>
 
