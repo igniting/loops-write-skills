@@ -296,8 +296,10 @@ export default function Post() {
         times, never before.
       </P>
       <P>
-        I didn't want to leave that claim sitting on a simulation, so I
-        tested it against something real. I built three mock repositories
+        I didn't want to leave any of that — the savings, the
+        completeness, the whole flywheel story — sitting on a simulation,
+        so I tested it against something real. I built three mock
+        repositories
         carrying the same five indicators as the demo — a poisoned
         lockfile entry, a weaponized `binding.gyp` install hook, a rogue
         GitHub Actions workflow, an exposed-secrets inventory — wrote a
@@ -384,15 +386,17 @@ export default function Post() {
         of them are models.
       </P>
       <P>
-        Which is really the whole point sitting underneath the scoreboard.
-        Watch what actually changes between the first row and the last:
-        the model weights don't. What changes lives entirely in the
-        harness — a text file of earned rules, a stop condition, an
-        independent judge, eventually a schedule. I've argued elsewhere
-        that recent model generations show capability relocating out of
-        the bare model and into the harness around it, with a rising cost
-        for anyone who tries to use them outside it. Loops and skills are
-        that relocation made concrete enough to screenshot. The
+        Which is really the whole point, and it holds whether you're
+        looking at the simulated scoreboard or the real numbers: watch
+        what actually changes between a bad run and a good one — the
+        model weights don't. What changes lives entirely in the harness —
+        a text file of earned rules, a stop condition, an independent
+        judge, eventually a schedule. I've argued elsewhere that recent
+        model generations show capability relocating out of the bare
+        model and into the harness around it, with a rising cost for
+        anyone who tries to use them outside it. Loops and skills are
+        that relocation made concrete enough to screenshot — and, this
+        time, concrete enough to actually run and measure. The
         intelligence you can measure on a benchmark sits in the weights.
         The reliability you'd actually bet a production system on sits
         increasingly in files like `SKILL.md` — written by failure,
@@ -400,19 +404,22 @@ export default function Post() {
       </P>
       <P>
         So: what's the difference between a loop and a skill? The loop is
-        the engine. The skill is the memory. And the memory, as the
-        screenshots above show more plainly than any explanation could, is
-        made out of the engine's mistakes.
+        the engine. The skill is the memory. And the memory, as
+        everything above shows more plainly than any explanation could,
+        is made out of the engine's mistakes.
       </P>
 
       <hr />
       <P italic>
         The demo above is a simulation — probabilities tuned for a talk,
         not a threat model — and the runs pictured are real captures from
-        it, not staged. The incidents are real: Mastra (June 17), Red Hat
-        (June 1), and the node-gyp wave (early June), all 2026. If you
-        haven't audited your lockfiles since May, close this tab and go do
-        that first.
+        it, not staged. The Claude Code comparison later in the piece is
+        genuinely real, but it's one trial per condition, not a
+        controlled study; treat the direction of the result as the
+        finding, not the specific numbers. The incidents themselves are
+        real: Mastra (June 17), Red Hat (June 1), and the node-gyp wave
+        (early June), all 2026. If you haven't audited your lockfiles
+        since May, close this tab and go do that first.
       </P>
     </article>
   );
