@@ -304,7 +304,7 @@ export default function WormSweepDemo() {
   const orderedRules = RULE_ORDER.filter((r) => rules.has(r));
 
   return (
-    <div style={{ minHeight: "100vh", background: C.pageBg, color: C.ink, fontFamily: "'Space Grotesk', system-ui, sans-serif", padding: "18px 12px 40px" }}>
+    <div style={{ background: C.pageBg, color: C.ink, fontFamily: "'Space Grotesk', system-ui, sans-serif", padding: "18px 12px 40px" }}>
       <style>{`
         button:focus-visible { outline: 3px solid ${C.accent}; outline-offset: 2px; }
         @keyframes inkIn { from { background: #F3E4B8; } to { background: transparent; } }
